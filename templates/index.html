@@ -1,0 +1,176 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StorePulse AI — Retail Merchandising & Sales Planner</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="{{ theme.css_class }}">
+    <header class="domain-banner">
+        <div class="banner-inner">
+            <div>
+                <span class="domain-pill">RETAIL OPERATIONS & MERCHANDISING DEPARTMENT</span>
+                <h1>StorePulse AI — Department Sales & Stock Forecaster</h1>
+                <p>Built for Store Managers & Category Buyers to forecast monthly revenue and plan inventory across retail departments.</p>
+            </div>
+            <div class="active-dept-box">
+                <small>ACTIVE DEPARTMENT VIEW</small>
+                <strong>{{ form_data.category }}</strong>
+                <span>{{ theme.division }}</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="preset-bar">
+        <div class="preset-inner">
+            <span class="preset-title">Test a Department Scenario (1-Click):</span>
+            <a href="/?preset=festive" class="chip chip-blue">Electronics (Festive)</a>
+            <a href="/?preset=regular" class="chip chip-green">Groceries (Monthly)</a>
+            <a href="/?preset=clearance" class="chip chip-pink">Apparel (Clearance)</a>
+            <a href="/?preset=home" class="chip chip-amber">Home & Kitchen (Peak)</a>
+        </div>
+    </div>
+
+    <main class="workspace">
+        <aside class="planner-card">
+            <div class="card-top-accent"></div>
+            <span class="step-tag">DEPARTMENT INPUTS</span>
+            <h2>Configure Store Forecast</h2>
+            <p class="muted">Select your retail department, store zone, and planned discount offer.</p>
+
+            <form method="POST" action="/">
+                <div class="field">
+                    <label for="category">Retail Department</label>
+                    <select id="category" name="category">
+                        <option value="Electronics" {% if form_data.category == 'Electronics' %}selected{% endif %}>Electronics & Gadgets</option>
+                        <option value="Groceries" {% if form_data.category == 'Groceries' %}selected{% endif %}>Groceries & Daily Essentials</option>
+                        <option value="Apparel" {% if form_data.category == 'Apparel' %}selected{% endif %}>Apparel & Fashion Wear</option>
+                        <option value="Home & Kitchen" {% if form_data.category == 'Home & Kitchen' %}selected{% endif %}>Home & Kitchen Appliances</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="region">Store Zone / Branch</label>
+                    <select id="region" name="region">
+                        <option value="South" {% if form_data.region == 'South' %}selected{% endif %}>South Zone Stores</option>
+                        <option value="West" {% if form_data.region == 'West' %}selected{% endif %}>West Zone Stores</option>
+                        <option value="North" {% if form_data.region == 'North' %}selected{% endif %}>North Zone Stores</option>
+                        <option value="East" {% if form_data.region == 'East' %}selected{% endif %}>East Zone Stores</option>
+                    </select>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="month_num">Planning Month</label>
+                        <select id="month_num" name="month_num">
+                            <option value="1" {% if form_data.month_num == 1 %}selected{% endif %}>January</option>
+                            <option value="2" {% if form_data.month_num == 2 %}selected{% endif %}>February</option>
+                            <option value="3" {% if form_data.month_num == 3 %}selected{% endif %}>March</option>
+                            <option value="4" {% if form_data.month_num == 4 %}selected{% endif %}>April</option>
+                            <option value="5" {% if form_data.month_num == 5 %}selected{% endif %}>May</option>
+                            <option value="6" {% if form_data.month_num == 6 %}selected{% endif %}>June</option>
+                            <option value="7" {% if form_data.month_num == 7 %}selected{% endif %}>July</option>
+                            <option value="8" {% if form_data.month_num == 8 %}selected{% endif %}>August</option>
+                            <option value="9" {% if form_data.month_num == 9 %}selected{% endif %}>September</option>
+                            <option value="10" {% if form_data.month_num == 10 %}selected{% endif %}>October</option>
+                            <option value="11" {% if form_data.month_num == 11 %}selected{% endif %}>November</option>
+                            <option value="12" {% if form_data.month_num == 12 %}selected{% endif %}>December</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="promo_discount_pct">Promo Discount (%)</label>
+                        <input type="number" id="promo_discount_pct" name="promo_discount_pct" min="0" max="40" value="{{ form_data.promo_discount_pct }}" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="prev_month_sales">Previous Month Sales (Rs.)</label>
+                    <input type="number" id="prev_month_sales" name="prev_month_sales" min="50000" max="2000000" step="10000" value="{{ form_data.prev_month_sales }}" required>
+                    <small>Baseline revenue used to calculate growth %</small>
+                </div>
+
+                <button type="submit" class="btn-submit">Forecast {{ form_data.category }} Sales</button>
+            </form>
+        </aside>
+
+        <section class="content-area">
+            <div class="kpi-row">
+                <div class="kpi-card kpi-1">
+                    <span>Store Orders Analyzed</span>
+                    <strong>{{ overview.total_orders }}</strong>
+                    <small>Across all 4 retail departments</small>
+                </div>
+                <div class="kpi-card kpi-2">
+                    <span>Highest Earning Dept</span>
+                    <strong>{{ overview.top_category }}</strong>
+                    <small>Top monthly revenue contributor</small>
+                </div>
+                <div class="kpi-card kpi-3">
+                    <span>Model Forecast Score</span>
+                    <strong>{{ overview.confidence }}%</strong>
+                    <small>Verified on historical store data</small>
+                </div>
+            </div>
+
+            {% if result %}
+            <div class="result-banner">
+                <div class="result-left">
+                    <span class="dept-tag">{{ theme.tag }} • {{ result.month_name | upper }}</span>
+                    <h2>Rs. {{ result.predicted_sales }}</h2>
+                    <p>Estimated monthly sales for <strong>{{ form_data.category }}</strong> in <strong>{{ form_data.region }} Zone</strong> ({{ form_data.promo_discount_pct }}% offer).</p>
+                </div>
+                <div class="growth-card">
+                    <span>VS. LAST MONTH</span>
+                    <strong class="{% if result.growth_pct >= 0 %}up{% else %}down{% endif %}">
+                        {% if result.growth_pct >= 0 %}+{% endif %}{{ result.growth_pct }}%
+                    </strong>
+                </div>
+            </div>
+
+            <div class="advisor-panel">
+                <h3>AI Merchandising Advisor — Action Plan for {{ form_data.category }}</h3>
+                <div class="advice-cards">
+                    {% set titles = ['1. Inventory & Stock', '2. Pricing & Margin', '3. Store Marketing'] %}
+                    {% for tip in result.advice %}
+                    <div class="tip-card tip-{{ loop.index }}">
+                        <span class="tip-badge">{{ titles[loop.index0] }}</span>
+                        <p>{{ tip }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="intro-box">
+                <span class="dept-tag">{{ theme.tag }}</span>
+                <h2>How StorePulse AI Helps Retail Departments</h2>
+                <p>Select any department on the left—or click one of the colorful department pills above—to calculate expected monthly revenue and get instant stock & discount advice.</p>
+            </div>
+            {% endif %}
+
+            <div class="benchmark-panel">
+                <h3>Retail Department Revenue Comparison</h3>
+                <div class="dept-cards">
+                    {% for row in overview.categories %}
+                    <div class="d-card {{ row.css_class }}">
+                        <div class="d-header">
+                            <div>
+                                <strong>{{ row.category }}</strong>
+                                <small>{{ row.division }}</small>
+                            </div>
+                            <span class="off-pill">Avg {{ row.avg_discount }}% Off</span>
+                        </div>
+                        <div class="d-amount">Rs. {{ row.avg_sales }} <span>/ month</span></div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: {{ row.bar_pct }}%;"></div>
+                        </div>
+                        <div class="d-foot">{{ row.orders }} customer orders completed</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
