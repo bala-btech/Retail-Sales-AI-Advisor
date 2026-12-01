@@ -17,4 +17,3 @@ When a user selects a department, store zone, target month, and planned discount
 1. Install libraries: `pip install -r requirements.txt`
 2. Build database and train model: `python setup_and_train.py`
 3. Run the server: `python server.py`
-4. Open `http://127.0.0.1:5001` in a browser
